@@ -33,9 +33,10 @@ body { font-size: 16px; }
 .header-back { display: inline-flex; align-items: center; gap: 8px; margin: -2px auto 0 3vw; padding: 9px 12px; border: 1px solid rgba(38,29,21,.28); color: #4f4437; font: 10px 'DM Mono', monospace; letter-spacing: .07em; transition: color .2s, background .2s, border-color .2s; }
 .header-back:hover { color: var(--paper); border-color: var(--green); background: var(--green); }
 .header-back span { color: #a86e3f; font-size: 16px; line-height: .8; }
-.site-header nav { display: flex; gap: clamp(19px, 3vw, 46px); align-items: center; padding-top: 2px; }
-.site-header nav a, .header-contact { font: 9px 'DM Mono', monospace; letter-spacing: .1em; }
-.site-header nav a:hover, .site-footer a:hover, .text-link:hover { color: var(--saffron); }
+.site-navigation { display: flex; gap: clamp(19px, 3vw, 46px); align-items: center; padding-top: 2px; }
+.site-navigation a, .header-contact { font: 10px 'DM Mono', monospace; letter-spacing: .1em; }
+.site-navigation a:hover, .site-footer a:hover, .text-link:hover { color: var(--saffron); }
+.menu-toggle { display: none; }
 .nav-arrow { color: var(--saffron); margin-left: 3px; }
 
 .hero-copy { position: absolute; left: 4.2vw; top: 48%; transform: translateY(-50%); width: min(440px, 38vw); }
@@ -133,7 +134,7 @@ h1 em, h2 em { font-family: 'Playfair Display', serif; font-weight: 500; letter-
 .site-footer > a:not(.wordmark) span { color: #b66a37; }
 
 /* Larger, more comfortable reading sizes across the campaign */
-.site-header nav a, .header-contact, .hero-cta, .button, .text-link { font-size: 11px; }
+.site-navigation a, .header-contact, .hero-cta, .button, .text-link { font-size: 11px; }
 .eyebrow { font-size: 11px; }
 .hero-copy__body, .story-copy > p:not(.story-lede), .menu-feature__copy > p:not(.eyebrow), .menu-hero > p:not(.eyebrow) { font-size: 15px; }
 .section-topline, .contact-topline { font-size: 10px; }
@@ -202,7 +203,7 @@ h1 em, h2 em { font-family: 'Playfair Display', serif; font-weight: 500; letter-
 .experience-gallery__head .eyebrow { grid-column: 1/-1; }
 .experience-gallery__head h2, .house-details__intro h2, .faq-section h2 { font-size: clamp(55px, 6.5vw, 88px); }
 .experience-gallery__head > p:last-child { max-width: 390px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
-.photo-album { position: relative; display: grid; grid-template-columns: 1.1fr .9fr 1fr; gap: 16px; align-items: center; min-height: 490px; perspective: 1400px; }
+.photo-album { position: relative; display: grid; grid-template-columns: 1.1fr .9fr 1fr; gap: 16px; align-items: center; min-height: 490px; perspective: 950px; }
 .album-frame { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 370px; padding: 25px; overflow: hidden; color: var(--paper); box-shadow: 0 26px 45px rgba(41,32,22,.17); transition: box-shadow .55s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
 .album-frame:hover { transform: translateY(-8px) rotateY(-3deg) rotateX(2deg); }
 .album-frame::after { position: absolute; z-index: 0; content: ''; inset: 0; background: radial-gradient(ellipse at 75% 26%, rgba(230,185,122,.22), transparent 38%), linear-gradient(145deg, rgba(13,23,18,.03), rgba(13,23,18,.66)); pointer-events: none; }
@@ -327,10 +328,17 @@ h1 em, h2 em { font-family: 'Playfair Display', serif; font-weight: 500; letter-
   .film { height: 270svh; }
   .stage { min-height: 600px; }
   .stage-wash { background: linear-gradient(0deg, rgba(248,244,229,.58), rgba(248,244,229,.03) 60%); }
-  .site-header { min-height: 70px; padding: 21px 6vw; }
-  .site-header nav { gap: 17px; }
-  .site-header nav a { font-size: 8px; }
-  .site-header nav a:first-child, .site-header nav a:nth-child(4) { display: none; }
+  .site-header { min-height: 70px; padding: 18px 6vw; align-items: center; }
+  .site-navigation { display: none; }
+  .site-navigation.is-open { position: absolute; top: 100%; left: 0; right: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 6vw 16px; border-bottom: 1px solid rgba(38,29,21,.18); color: var(--ink); background: var(--paper); box-shadow: 0 18px 35px rgba(38,29,21,.12); }
+  .site-navigation.is-open a { display: block; padding: 15px 2px; border-bottom: 1px solid rgba(38,29,21,.12); font: 11px 'DM Mono', monospace; letter-spacing: .12em; }
+  .site-navigation.is-open a:last-child { border-bottom: 0; }
+  .menu-toggle { position: relative; z-index: 5; width: 42px; height: 42px; display: flex; flex: 0 0 42px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-left: 10px; padding: 0; border: 1px solid rgba(38,29,21,.3); border-radius: 50%; background: rgba(247,242,232,.72); cursor: pointer; }
+  .menu-toggle span { display: block; width: 16px; height: 1.5px; background: var(--ink); transition: transform .22s ease; }
+  .menu-toggle.is-open span:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .menu-toggle.is-open span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .site-header--hero .site-navigation.is-open { background: var(--paper); }
+  .site-header--hero .menu-toggle { background: rgba(247,242,232,.9); }
   .hero-copy { left: 7vw; right: 7vw; top: 10%; bottom: auto; transform: none; width: auto; }
   .hero-copy .eyebrow { margin-bottom: 13px; font-size: 7px; }
   .hero-copy h1 { font-size: clamp(46px,10vw,60px); line-height: .89; }
@@ -394,7 +402,7 @@ h1 em, h2 em { font-family: 'Playfair Display', serif; font-weight: 500; letter-
   .menu-bottom-cta { padding: 59px 7vw 64px; }
 }
 @media (max-width: 390px) {
-  .site-header nav { gap: 13px; }
+  .site-header { gap: 0; }
   .wordmark { font-size: 11px; }
   .wordmark span { font-size: 7px; }
   .hero-copy h1 { font-size: 46px; }
@@ -409,7 +417,8 @@ h1 em, h2 em { font-family: 'Playfair Display', serif; font-weight: 500; letter-
   .menu-deck__price { bottom: 31px; }
 }
 @media (max-width: 760px) {
-  .header-back { flex: 0 0 auto; margin: -3px auto 0 12px; padding: 8px; font-size: 9px; white-space: nowrap; }
+  .header-back { flex: 0 0 auto; margin: -3px 0 0 auto; padding: 8px; font-size: 9px; white-space: nowrap; }
+  .site-header--interior .menu-toggle { margin-left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

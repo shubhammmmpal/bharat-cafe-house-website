@@ -44,16 +44,27 @@ function Wordmark({ footer = false }: { footer?: boolean }) {
 }
 
 function Header({ onHero = false }: { onHero?: boolean }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
+  const closeMenu = () => setMenuOpen(false);
   return (
-    <header className={`site-header${onHero ? ' site-header--hero' : ''}`}>
+    <header className={`site-header${onHero ? ' site-header--hero' : ' site-header--interior'}`}>
       <Wordmark />
       {!onHero && <a className="header-back" href="/" aria-label="Back to the home page"><span aria-hidden="true">←</span> BACK TO HOME</a>}
-      <nav aria-label="Main navigation">
-        <a href="/#story">OUR STORY</a>
-        <a href="/experience">THE HOUSE</a>
-        <a href="/menu">MENU <span className="nav-arrow">↗</span></a>
-        <a href="/#reviews">GUESTS</a>
-        <a className="header-contact" href="/#contact">VISIT US</a>
+      <button className={`menu-toggle${menuOpen ? ' is-open' : ''}`} type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => setMenuOpen((open) => !open)}>
+        <span /><span />
+      </button>
+      <nav id="site-navigation" className={`site-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+        <a href="/#story" onClick={closeMenu}>OUR STORY</a>
+        <a href="/experience" onClick={closeMenu}>THE HOUSE</a>
+        <a href="/menu" onClick={closeMenu}>MENU <span className="nav-arrow">↗</span></a>
+        <a href="/#reviews" onClick={closeMenu}>GUESTS</a>
+        <a className="header-contact" href="/#contact" onClick={closeMenu}>VISIT US</a>
       </nav>
     </header>
   );
@@ -292,6 +303,14 @@ function LiveStatus() {
 function ExperiencePage() {
   const [name, setName] = useState('');
   const [occasion, setOccasion] = useState('Table inquiry');
+  const albumRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: albumProgress } = useScroll({ target: albumRef, offset: ['start end', 'end start'] });
+  const firstCardTurn = useTransform(albumProgress, [0, .24, .62, 1], [26, 12, 0, -16]);
+  const secondCardTurn = useTransform(albumProgress, [0, .28, .68, 1], [-23, -9, 3, 19]);
+  const thirdCardTurn = useTransform(albumProgress, [0, .32, .72, 1], [19, 8, -5, -21]);
+  const firstCardDepth = useTransform(albumProgress, [0, .4, .75, 1], [55, 0, 85, 10]);
+  const secondCardDepth = useTransform(albumProgress, [0, .4, .75, 1], [0, 85, 15, 60]);
+  const thirdCardDepth = useTransform(albumProgress, [0, .4, .75, 1], [40, 10, 90, 0]);
   const message = `Hello Bharat Cafe House, this is ${name || '[your name]'}. I’d like to ask about: ${occasion}.`;
   const waLink = `https://wa.me/919630015355?text=${encodeURIComponent(message)}`;
   const features = [
@@ -315,13 +334,13 @@ function ExperiencePage() {
       <LiveStatus />
       <a className="experience-hero__scroll" href="#gallery">THE HOUSE, IN A FEW FRAMES ↓</a>
     </section>
-    <section className="experience-gallery" id="gallery">
+    <section className="experience-gallery" id="gallery" ref={albumRef}>
       <div className="section-topline"><span>01 / THE PHOTO ALBUM</span><a href={MAP_URL} target="_blank" rel="noreferrer">OPEN GUEST PHOTOS ↗</a></div>
       <div className="experience-gallery__head"><p className="eyebrow eyebrow--dark">A CLOSER LOOK</p><h2>The little details<br />make <em>the place.</em></h2><p>A three-dimensional cafe and food moodboard for the site preview. These stock scenes are not Bharat Cafe House itself.</p></div>
       <a className="photo-album" href={MAP_URL} target="_blank" rel="noreferrer" aria-label="Open the Bharat Cafe House photo gallery on Google Maps">
-        <motion.div className="album-frame album-frame--one" initial={{ opacity: 0, y: 55, rotateY: 15 }} whileInView={{ opacity: 1, y: 0, rotateY: 7 }} whileHover={{ y: -8, rotateY: 2, rotateX: 4 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .75 }}><img src={stockImages.room} alt="A warm, plant-filled cafe interior" loading="lazy" decoding="async" width="1200" height="900" /><span className="album-icon">✳</span><small>01 / THE ROOM</small><strong>Warm corners.<br /><em>Easy company.</em></strong></motion.div>
-        <motion.div className="album-frame album-frame--two" initial={{ opacity: 0, y: 70, rotateY: -13 }} whileInView={{ opacity: 1, y: 0, rotateY: -4 }} whileHover={{ y: -8, rotateY: 2, rotateX: 4 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .8, delay: .12 }}><img src={stockImages.table} alt="Coffee and a quiet cafe table" loading="lazy" decoding="async" width="1000" height="900" /><span className="album-icon">BH</span><small>02 / THE COFFEE BAR</small><strong>Find your<br /><em>afternoon pause.</em></strong></motion.div>
-        <motion.div className="album-frame album-frame--three" initial={{ opacity: 0, y: 55, rotateY: -15 }} whileInView={{ opacity: 1, y: 0, rotateY: -7 }} whileHover={{ y: -8, rotateY: -2, rotateX: 4 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .75, delay: .2 }}><img src={stockImages.thali} alt="Indian thali with an assortment of curries and breads" loading="lazy" decoding="async" width="1200" height="900" /><small>03 / AROUND THE TABLE</small><strong>Good food<br />tastes better<br /><em>together.</em></strong></motion.div>
+        <motion.div className="album-frame album-frame--one" style={{ rotateY: firstCardTurn, z: firstCardDepth }} initial={{ opacity: 0, y: 55 }} whileInView={{ opacity: 1, y: 0 }} whileHover={{ y: -8, rotateX: 4 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .75 }}><img src={stockImages.room} alt="A warm, plant-filled cafe interior" loading="lazy" decoding="async" width="1200" height="900" /><span className="album-icon">✳</span><small>01 / THE ROOM</small><strong>Warm corners.<br /><em>Easy company.</em></strong></motion.div>
+        <motion.div className="album-frame album-frame--two" style={{ rotateY: secondCardTurn, z: secondCardDepth }} initial={{ opacity: 0, y: 70 }} whileInView={{ opacity: 1, y: 0 }} whileHover={{ y: -8, rotateX: 4 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .8, delay: .12 }}><img src={stockImages.table} alt="Coffee and a quiet cafe table" loading="lazy" decoding="async" width="1000" height="900" /><span className="album-icon">BH</span><small>02 / THE COFFEE BAR</small><strong>Find your<br /><em>afternoon pause.</em></strong></motion.div>
+        <motion.div className="album-frame album-frame--three" style={{ rotateY: thirdCardTurn, z: thirdCardDepth }} initial={{ opacity: 0, y: 55 }} whileInView={{ opacity: 1, y: 0 }} whileHover={{ y: -8, rotateX: 4 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .75, delay: .2 }}><img src={stockImages.thali} alt="Indian thali with an assortment of curries and breads" loading="lazy" decoding="async" width="1200" height="900" /><small>03 / AROUND THE TABLE</small><strong>Good food<br />tastes better<br /><em>together.</em></strong></motion.div>
       </a>
       <p className="gallery-note">Preview moodboard imagery from <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash License ↗</a>; these photos do not depict the cafe. <a href={MAP_URL} target="_blank" rel="noreferrer">Visit Bharat Cafe House on Maps ↗</a></p>
     </section>
