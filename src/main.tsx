@@ -100,7 +100,9 @@ function HomePage() {
   const cueOpacity = useTransform(scrollYProgress, [0, 0.08, 0.15], [1, 0.7, 0]);
 
   useEffect(() => {
-    const lenis = new Lenis({
+    // Keep touch scrolling native on phones so iOS Safari and Motion observe
+    // the same real scroll position while the paused video seeks frame by frame.
+    const lenis = window.matchMedia('(max-width: 760px)').matches ? null : new Lenis({
       smoothWheel: true,
       syncTouch: false,
       duration: 0.68,
@@ -133,6 +135,7 @@ function HomePage() {
       scheduleSeek();
     });
     const synchronize = () => {
+      progressRef.current = scrollYProgress.get();
       lastRequestedFrame.current = -1;
       scheduleSeek(true);
     };
@@ -153,12 +156,12 @@ function HomePage() {
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('resize', onResize);
-    lenis.scrollTo(window.scrollY, { immediate: true });
+    lenis?.scrollTo(window.scrollY, { immediate: true });
     markReady();
 
     return () => {
       unsubscribe();
-      lenis.destroy();
+      lenis?.destroy();
       video?.removeEventListener('loadedmetadata', markReady);
       video?.removeEventListener('loadeddata', markReady);
       video?.removeEventListener('canplay', markReady);
@@ -393,7 +396,7 @@ function MenuPage() {
         </div>
         <div className="menu-explorer__layout">
           <div className="menu-deck-wrap">
-            <motion.div className="menu-deck" whileHover={{ rotateY: -2, rotateX: 0, y: -6 }} transition={{ duration: 0.45 }}>
+            <motion.div className="menu-deck" whileHover={{ rotateY: -2, rotateX: 0, y: -6 }} whileTap={{ rotateY: 1, rotateX: 0, y: -5 }} transition={{ duration: 0.45 }}>
               <div className="menu-deck__sheet menu-deck__sheet--back" />
               <div className="menu-deck__sheet menu-deck__sheet--mid" />
               <div className="menu-deck__cover">
