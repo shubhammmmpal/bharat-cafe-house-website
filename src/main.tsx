@@ -140,19 +140,26 @@ function HomePage() {
       scheduleSeek(true);
     };
     const video = videoRef.current;
+    const syncFromMetadata = () => {
+      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      video.pause();
+      synchronize();
+    };
     const markReady = () => {
       if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
       video.pause();
       setReady(true);
       synchronize();
     };
+    const onVideoError = () => setReady(false);
     const onVisibility = () => { if (document.visibilityState === 'visible') synchronize(); };
     const onPageShow = () => synchronize();
     const onResize = () => setCompact(window.matchMedia('(max-width: 760px)').matches);
 
-    video?.addEventListener('loadedmetadata', markReady);
+    video?.addEventListener('loadedmetadata', syncFromMetadata);
     video?.addEventListener('loadeddata', markReady);
     video?.addEventListener('canplay', markReady);
+    video?.addEventListener('error', onVideoError);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('resize', onResize);
@@ -162,9 +169,10 @@ function HomePage() {
     return () => {
       unsubscribe();
       lenis?.destroy();
-      video?.removeEventListener('loadedmetadata', markReady);
+      video?.removeEventListener('loadedmetadata', syncFromMetadata);
       video?.removeEventListener('loadeddata', markReady);
       video?.removeEventListener('canplay', markReady);
+      video?.removeEventListener('error', onVideoError);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('resize', onResize);
@@ -186,6 +194,7 @@ function HomePage() {
     <main id="top">
       <section className="film" ref={sectionRef} aria-label="Bharat Cafe House campaign film">
         <div className="stage">
+          <img className={`film__poster${ready ? ' is-hidden' : ''}`} src="/assets/burger-poster.jpg" alt="" aria-hidden="true" width="1280" height="720" fetchPriority="high" />
           <video ref={videoRef} className={`film__video${ready ? ' is-ready' : ''}`} src="/assets/burger-scroll.mp4" poster="/assets/burger-poster.jpg" muted playsInline preload="auto" aria-label="A cheeseburger opens to reveal its ingredients" />
           <div className="stage-wash" />
           <Header onHero />
