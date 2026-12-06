@@ -23,4 +23,4 @@ The collage and 3D gallery use representative cafe, coffee and Indian-food image
 
 ## Media
 
-`public/assets/burger-scroll.mp4` is the browser scrub export: H.264 High, 1280×720, 24 fps, 190 frames, all intra, no B-frames, no audio, 4.6 MB. `burger-poster.jpg` is extracted from frame 0. The supplied source video is retained under `work/` for reference.
+`public/assets/burger-scroll.mp4` is the browser scrub export: H.264 Constrained Baseline, 1280×720, 24 fps, 190 frames, all intra, no B-frames, no audio. `burger-poster.jpg` is extracted from frame 0. The supplied source video is retained under `work/` for reference.

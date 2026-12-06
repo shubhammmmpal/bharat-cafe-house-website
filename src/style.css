@@ -359,6 +359,7 @@ h1 em, h2 em { font-family: 'Playfair Display', serif; font-weight: 500; letter-
   .menu-deck__dish { width: 190px; height: 168px; }
 }
 @media (max-width: 760px) {
+  .loader-progress i { animation-duration: 1s; }
   .film { height: 270svh; }
   .stage { min-height: 600px; }
   .stage-wash { background: linear-gradient(0deg, rgba(248,244,229,.58), rgba(248,244,229,.03) 60%); }

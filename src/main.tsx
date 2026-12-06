@@ -102,12 +102,13 @@ function HomePage() {
 
   useEffect(() => {
     const startedAt = performance.now();
+    const minimumLoaderMs = window.matchMedia('(max-width: 760px)').matches ? 1000 : 3000;
     let revealScheduled = false;
     let revealTimer: number | null = null;
     const revealLoader = () => {
       if (revealScheduled) return;
       revealScheduled = true;
-      const remaining = Math.max(0, 3000 - (performance.now() - startedAt));
+      const remaining = Math.max(0, minimumLoaderMs - (performance.now() - startedAt));
       revealTimer = window.setTimeout(() => setLoaderDone(true), remaining);
     };
     // Keep touch scrolling native on phones so iOS Safari and Motion observe
@@ -182,6 +183,7 @@ function HomePage() {
     video?.addEventListener('loadeddata', markReady);
     video?.addEventListener('canplay', markReady);
     video?.addEventListener('error', onVideoError);
+    video?.load();
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('resize', onResize);
