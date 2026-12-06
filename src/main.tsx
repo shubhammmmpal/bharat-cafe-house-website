@@ -91,6 +91,7 @@ function HomePage() {
   const progressRef = useRef(0);
   const lastRequestedFrame = useRef(-1);
   const [ready, setReady] = useState(false);
+  const [loaderDone, setLoaderDone] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [compact, setCompact] = useState(window.matchMedia('(max-width: 760px)').matches);
 
@@ -100,6 +101,15 @@ function HomePage() {
   const cueOpacity = useTransform(scrollYProgress, [0, 0.08, 0.15], [1, 0.7, 0]);
 
   useEffect(() => {
+    const startedAt = performance.now();
+    let revealScheduled = false;
+    let revealTimer: number | null = null;
+    const revealLoader = () => {
+      if (revealScheduled) return;
+      revealScheduled = true;
+      const remaining = Math.max(0, 3000 - (performance.now() - startedAt));
+      revealTimer = window.setTimeout(() => setLoaderDone(true), remaining);
+    };
     // Keep touch scrolling native on phones so iOS Safari and Motion observe
     // the same real scroll position while the paused video seeks frame by frame.
     const lenis = window.matchMedia('(max-width: 760px)').matches ? null : new Lenis({
@@ -134,6 +144,17 @@ function HomePage() {
       progressRef.current = progress;
       scheduleSeek();
     });
+    // Safari on iOS can deliver native touch scrolling before Motion has
+    // published its next scroll value. Read the same section progress from
+    // the real document scroll as a fallback so every paint seeks the latest
+    // requested frame on physical phones too.
+    const syncFromNativeScroll = () => {
+      const section = sectionRef.current;
+      if (!section) return;
+      const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
+      progressRef.current = Math.max(0, Math.min(1, -section.getBoundingClientRect().top / scrollRange));
+      scheduleSeek();
+    };
     const synchronize = () => {
       progressRef.current = scrollYProgress.get();
       lastRequestedFrame.current = -1;
@@ -146,12 +167,13 @@ function HomePage() {
       synchronize();
     };
     const markReady = () => {
-      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      if (!video || !Number.isFinite(video.duration) || video.duration <= 0 || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
       video.pause();
       setReady(true);
       synchronize();
+      revealLoader();
     };
-    const onVideoError = () => setReady(false);
+    const onVideoError = () => revealLoader();
     const onVisibility = () => { if (document.visibilityState === 'visible') synchronize(); };
     const onPageShow = () => synchronize();
     const onResize = () => setCompact(window.matchMedia('(max-width: 760px)').matches);
@@ -163,8 +185,11 @@ function HomePage() {
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', syncFromNativeScroll, { passive: true });
     lenis?.scrollTo(window.scrollY, { immediate: true });
     markReady();
+    syncFromNativeScroll();
+    const loaderFailsafe = window.setTimeout(revealLoader, 12000);
 
     return () => {
       unsubscribe();
@@ -176,12 +201,22 @@ function HomePage() {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', syncFromNativeScroll);
+      window.clearTimeout(loaderFailsafe);
+      if (revealTimer !== null) window.clearTimeout(revealTimer);
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
       }
     };
   }, [scrollYProgress]);
+
+  useEffect(() => {
+    if (loaderDone) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [loaderDone]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setReviewIndex((index) => (index + 1) % reviews.length), 6200);
@@ -192,6 +227,22 @@ function HomePage() {
 
   return (
     <main id="top">
+      <AnimatePresence>
+        {!loaderDone && <motion.div className="intro-loader" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .45, ease: 'easeOut' }} role="status" aria-live="polite" aria-label="Loading Bharat Cafe House">
+          <div className="intro-loader__brand"><span>BHARAT</span><small>CAFE HOUSE · INDORE</small></div>
+          <div className="loader-scene" aria-hidden="true">
+            <span className="loader-orbit loader-orbit--one" /><span className="loader-orbit loader-orbit--two" />
+            <div className="loader-stack">
+              <i className="loader-bun loader-bun--top" /><i className="loader-lettuce" /><i className="loader-cheese" /><i className="loader-patty" /><i className="loader-bun loader-bun--base" />
+            </div>
+            <span className="loader-shadow" />
+          </div>
+          <div className="intro-loader__foot">
+            <span>PREPARING SOMETHING GOOD</span><span className="loader-dots"><i /><i /><i /></span>
+            <span className="loader-progress" aria-hidden="true"><i /></span>
+          </div>
+        </motion.div>}
+      </AnimatePresence>
       <section className="film" ref={sectionRef} aria-label="Bharat Cafe House campaign film">
         <div className="stage">
           <img className={`film__poster${ready ? ' is-hidden' : ''}`} src="/assets/burger-poster.jpg" alt="" aria-hidden="true" width="1280" height="720" fetchPriority="high" />
